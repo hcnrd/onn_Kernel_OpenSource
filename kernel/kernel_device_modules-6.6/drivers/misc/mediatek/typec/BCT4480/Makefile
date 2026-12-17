@@ -1,0 +1,3 @@
+obj-$(CONFIG_BCT4480_SUPPORT) := bct4480-i2c.o
+
+

@@ -1,0 +1,5 @@
+config HCN_HALL_SENSOR
+	tristate "HCN Hall Sensor Support"
+	default n
+	help
+	  Say Y here to enable hall sensor support for this device.

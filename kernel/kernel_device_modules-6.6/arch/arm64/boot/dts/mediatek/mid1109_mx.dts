@@ -1,0 +1,768 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Copyright (c) 2019 MediaTek Inc.
+ */
+
+/dts-v1/;
+/plugin/;
+#include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/pinctrl/mt6768-pinfunc.h>
+#include <dt-bindings/iio/mt635x-auxadc.h>
+
+&reserved_memory {
+	reserve-memory-scp_share {
+		compatible = "mediatek,reserve-memory-scp_share";
+		no-map;
+		size = <0 0x00d00000>;
+		alignment = <0 0x1000000>;
+		alloc-ranges = <0 0x40000000 0 0x50000000>;
+	};
+};
+
+/* chosen */
+&chosen {
+
+	atag,videolfb-fb_base_l = <0x7e605000>;
+	atag,videolfb-fb_base_h = <0x0>;
+	atag,videolfb-islcmfound = <1>;
+	atag,videolfb-islcm_inited = <0>;
+	atag,videolfb-fps= <6000>;
+	atag,videolfb-vramSize= <0x017e8000>;
+	atag,videolfb-lcmname=
+		"hx83112b_fhdp_dsi_cmd_auo_rt5081_drv";
+};
+
+&mtk_leds {
+	compatible = "mediatek,pwm-leds";
+	backlight {
+		led_mode = <5>;
+		pwms = <&disp_pwm 0 39385>;
+		pwm-names = "lcd-backlight";
+		pwm_config = <0 3 0 0 0>;
+	};
+};
+
+&odm {
+	led0:led@0 {
+		compatible = "mediatek,red";
+		led_mode = <0>;
+		data = <1>;
+		pwm_config = <0 0 0 0 0>;
+	};
+	led1:led@1 {
+		compatible = "mediatek,green";
+		led_mode = <0>;
+		data = <1>;
+		pwm_config = <0 0 0 0 0>;
+	};
+	led2:led@2 {
+		compatible = "mediatek,blue";
+		led_mode = <0>;
+		data = <1>;
+		pwm_config = <0 0 0 0 0>;
+	};
+	led3:led@3 {
+		compatible = "mediatek,jogball-backlight";
+		led_mode = <0>;
+		data = <1>;
+		pwm_config = <0 0 0 0 0>;
+	};
+	led4:led@4 {
+		compatible = "mediatek,keyboard-backlight";
+		led_mode = <0>;
+		data = <1>;
+		pwm_config = <0 0 0 0 0>;
+	};
+	led5:led@5 {
+		compatible = "mediatek,button-backlight";
+		led_mode = <0>;
+		data = <1>;
+		pwm_config = <0 0 0 0 0>;
+	};
+	led6:led@6 {
+		compatible = "mediatek,lcd-backlight";
+		led_mode = <5>;
+		data = <1>;
+		pwm_config = <0 3 0 0 0>;
+	};
+	vibrator0:vibrator@0 {
+		compatible = "mediatek,vibrator";
+		vib_timer = <25>;
+		vib_limit = <9>;
+		vib_vol= <9>;
+	};
+};
+
+/* accdet start */
+&accdet {
+	/* accdet micbias voltage: 0x07,2.7v;0x05,2.5v;0x02,1.9v */
+	accdet-mic-vol = <6>;
+	headset-mode-setting = <0x500 0x500 1 0x1f0
+				0x800 0x800 0x20 0x44
+				0x00 0x00
+				0xe 0x00 0x00 0x00 0x00>;
+	accdet-plugout-debounce = <1>;
+	/*1:ACC mode, 2:low cost without in bias, 6:low cost with in bias*/
+	accdet-mic-mode = <1>;
+	/* eint_level_trigger: 8,LEVEL_LOW(DEF) ;4,LV_HIGH;others,LV_LOW */
+	headset-eint-level-pol = <8>;
+	/*0--MD_MAX--UP_MAX--DW_MAX*/
+	headset-three-key-threshold = <0 80 220 400>;
+	headset-three-key-threshold-CDD = <0 121 192 600>;
+	/*0--MD_MAX--VOICE_MAX--UP_MAX--DW_MAX*/
+	headset-four-key-threshold = <0 58 121 192 400>;
+	status = "okay";
+};
+/* accdet end */
+
+&mt6370 {
+	interrupt-parent = <&pio>;
+	interrupts = <20 IRQ_TYPE_LEVEL_LOW 20 0>;
+};
+
+&mt6370_typec {
+	mt6370pd-intr-gpios = <&pio 41 0>;
+};
+
+/* CONSYS GPIO standardization */
+&pio {
+	consys_pins_default: consys_default {
+	};
+	gpslna_pins_init: gpslna@0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO94__FUNC_GPIO94>;
+			slew-rate = <0>;
+			bias-disable;
+			output-low;
+		};
+	};
+	gpslna_pins_oh: gpslna@1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO94__FUNC_GPIO94>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+	gpslna_pins_ol: gpslna@2 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO94__FUNC_GPIO94>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+};
+&consys {
+	pinctrl-names = "default", "gps_lna_state_init",
+		"gps_lna_state_oh", "gps_lna_state_ol";
+	pinctrl-0 = <&consys_pins_default>;
+	pinctrl-1 = <&gpslna_pins_init>;
+	pinctrl-2 = <&gpslna_pins_oh>;
+	pinctrl-3 = <&gpslna_pins_ol>;
+	status = "okay";
+};
+/* CONSYS end */
+
+/* IRTX GPIO Start */
+&irtx_pwm {
+	pinctrl-names = "irtx_gpio_led_default", "irtx_gpio_led_set";
+	pinctrl-0 = <&irtx_gpio_led_default>;
+	pinctrl-1 = <&irtx_gpio_led_set>;
+	status = "okay";
+};
+&pio {
+	/* IRTX GPIO Settings -Start */
+	/* default: GPIO0, output, high */
+	irtx_gpio_led_default:irtx_gpio_led_def@gpio12 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO12__FUNC_GPIO12>;
+			slew-rate = <1>;
+			bias-disable;
+			output-low;
+			input-schmitt-enable = <0>;
+		};
+	};
+
+	irtx_gpio_led_set:irtx_gpio_led_set@gpio12 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO12__FUNC_PWM0>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+}; /* IRTX GPIO Settings -End */
+
+/* DISPSYS GPIO standardization */
+&pio {
+	mtkfb_pins_lcm_rst_out1_gpio: lcm_rst_out1_gpio {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO45__FUNC_GPIO45>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	mtkfb_pins_lcm_rst_out0_gpio: lcm_rst_out0_gpio {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO45__FUNC_GPIO45>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	mtkfb_pins_lcm_dsi_te: lcm_dsi_te {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO44__FUNC_DSI_TE>;
+		};
+	};
+};
+
+&mtkfb {
+	pinctrl-names =
+		"lcm_rst_out1_gpio", "lcm_rst_out0_gpio",
+		"mode_te_te";
+	pinctrl-0 = <&mtkfb_pins_lcm_rst_out1_gpio>;
+	pinctrl-1 = <&mtkfb_pins_lcm_rst_out0_gpio>;
+	pinctrl-2 = <&mtkfb_pins_lcm_dsi_te>;
+	status = "okay";
+};
+
+&dispsys_config {
+	pinctrl-names =
+		"lcm_rst_out1_gpio", "lcm_rst_out0_gpio",
+		"mode_te_te";
+	pinctrl-0 = <&mtkfb_pins_lcm_rst_out1_gpio>;
+	pinctrl-1 = <&mtkfb_pins_lcm_rst_out0_gpio>;
+	pinctrl-2 = <&mtkfb_pins_lcm_dsi_te>;
+	status = "okay";
+};
+
+
+&i2c0 {
+	lp62701_gateic: lp62701@3e {
+		compatible = "gateic,lp62701";
+		reg = <0x3e>;
+		i2c-id = <0>;  //for lk
+		status = "okay";
+	};
+};
+&mt_pmic_vibr_ldo_reg {
+	regulator-min-microvolt = <1800000>;
+	regulator-max-microvolt = <1800000>;
+};
+&dsi0 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	panel1: panel1@0 {
+		compatible = "JT109WXL002";
+		reg = <0>;
+		lcm-drv-name = "JT109WXL002";
+		iovcc-supply = <&mt_pmic_vibr_ldo_reg>;
+		reset-gpios = <&pio 45 0>;
+		biasen-gpios =<&pio 159 0>, <&pio 0 0>;
+		bl-gpios =<&pio 160 0>;
+		gate-ic = <&lp62701_gateic>;
+		lcm-degree = <0>;
+		max_brightness_percent = <82>;//IF=115mA, DUTY=209/255
+		tp-rotation = <180>;
+		firmware = "ICNL9951R_v115.bin";
+		port {
+			panel_in1: endpoint {
+				remote-endpoint = <&dsi_out>;
+			};
+		};
+	};
+	panel2: panel2@1 {
+		compatible = "C00ZJ1091P30H01";
+		reg = <1>;
+		lcm-drv-name = "C00ZJ1091P30H01";
+		iovcc-supply = <&mt_pmic_vibr_ldo_reg>;
+		reset-gpios = <&pio 45 0>;
+		biasen-gpios =<&pio 159 0>, <&pio 0 0>;
+		bl-gpios =<&pio 160 0>;
+		gate-ic = <&lp62701_gateic>;
+		lcm-degree = <0>;
+		max_brightness_percent = <80>;//IF=110mA, DUTY=204/255
+		firmware = "102_CSOT_D00_C16_20241202_023939.bin";
+		port {
+			panel_in2: endpoint {
+				remote-endpoint = <&dsi_out>;
+			};
+		};
+	};
+	panel3: panel3@2 {
+		compatible = "JT109WXC016";
+		reg = <2>;
+		lcm-drv-name = "JT109WXC016";
+		iovcc-supply = <&mt_pmic_vibr_ldo_reg>;
+		reset-gpios = <&pio 45 0>;
+		biasen-gpios =<&pio 159 0>, <&pio 0 0>;
+		bl-gpios =<&pio 160 0>;
+		gate-ic = <&lp62701_gateic>;
+		lcm-degree = <0>;
+		max_brightness_percent = <82>;//IF=115mA, DUTY=209/255
+		tp-rotation = <180>;
+		firmware = "ICNL9951.bin";
+		port {
+			panel_in3: endpoint {
+				remote-endpoint = <&dsi_out>;
+			};
+		};
+	};
+	ports {
+		port {
+			dsi_out: endpoint {
+				remote-endpoint = <&panel_in1>;
+			};
+		};
+	};
+};
+
+&i2c7 {
+	mt6660: mt6660@34 {
+		compatible = "mediatek,mt6660";
+		#sound-dai-cells = <0>;
+		reg = <0x34>;
+		status = "okay";
+	};
+};
+
+&sound {
+	mediatek,speaker-codec {
+		sound-dai = <&mt6660>;
+	};
+};
+
+/* DISPSYS GPIO standardization end*/
+
+#include <mid1109_mx/cust.dtsi>
+#include "mediatek/cust_mid1109_mx_camera.dtsi"
+#include "mediatek/cust_mid1109_mx_touch.dtsi"
+#include "mediatek/bat_setting/mid1109_mx_battery_prop.dtsi"
+/*End of this file, DO NOT ADD ANYTHING HERE*/
+
+/* hcn-drv overlay at end */
+/**** Keys ****/
+&pio {
+	gpio_keys_pins_default: gpio_keys_as_eint {
+		pins_cmd0_dat {
+			pinmux = <PINMUX_GPIO92__FUNC_GPIO92>;
+			input-enable;
+			bias-pull-up = <MTK_PUPD_SET_R1R0_11>;
+		};
+		pins_cmd1_dat {
+			pinmux = <PINMUX_GPIO93__FUNC_GPIO93>;
+			input-enable;
+			bias-pull-up = <MTK_PUPD_SET_R1R0_11>;
+		};
+	};
+};
+&odm {
+	gpio_keys {
+		compatible = "gpio-keys";
+		label = "gpio-keys";
+		pinctrl-names = "default";
+		pinctrl-0 = <&gpio_keys_pins_default>;
+
+		volumeup {
+			label = "volumeup";
+			linux,code = <115>;  // 115: KEY_VOLUMEUP
+			gpios = <&pio 92 1>; // ACTIVE_LOW
+			interrupt-parent = <&pio>;
+			interrupts = <92 IRQ_TYPE_EDGE_BOTH>;
+		};
+		volumedown {
+			label = "volumedown";
+			linux,code = <114>;  // 114: KEY_DOWN
+			gpios = <&pio 93 1>; // ACTIVE_LOW
+			interrupt-parent = <&pio>;
+			interrupts = <93 IRQ_TYPE_EDGE_BOTH>;
+		};
+	};
+};
+&keypad {
+	mediatek,kpd-hw-factory-key = <0>;  // VOLUMEDOWN
+	mediatek,kpd-hw-recovery-key = <1>; // VOLUMEUP
+};
+/**** Disable MRDUMP ****/
+&mrdump_ext_rst {
+	status = "disabled";
+};
+/**** Typec ****/
+&i2c6 {
+	clock-frequency = <400000>;
+
+	tcpc_aw35615: aw35615@22 {
+		compatible = "awinic,aw35615";
+		reg = <0x22>;
+		interrupt-parent = <&pio>;
+		interrupts = <41 IRQ_TYPE_LEVEL_LOW>;
+		awinic,int_n = <&pio 41 0>;
+
+		aw35615,snk_pdo_size = <2>; /* set sink pdo num*/
+		aw35615,snk_pdo_vol = <5000 9000>; /* set sink pdo voltage mV*/
+		aw35615,snk_pdo_cur = <2000 2000>; /* set sink pdo current mA*/
+
+		aw35615,src_pdo_size = <1>; /* set source pdo num*/
+		aw35615,src_pdo_vol = <5000>; /* set source pdo voltage mV*/
+		aw35615,src_pdo_cur = <1000>; /* set source pdo current mA*/
+
+		aw35615,snk_tog_time = <0x38>; /* set toggle sink time */
+		aw35615,src_tog_time = <0x24>; /* set toggle source time */
+		status = "okay";
+	};
+
+	rt1711_typec: rt1711h@4e {
+		compatible = "richtek,rt1711h";
+		reg = <0x4e>;
+		status = "okay";
+		rt-tcpc,name = "type_c_port0"; /* tcpc_device's name */
+		rt-tcpc,role-def = <5>; /* 0: Unknown, 1: SNK, 2: SRC */
+		                        /* 3: DRP, 4: Try.SRC, 5: Try.SNK */
+		rt-tcpc,rp-level = <1>; /* 0: Default, 1: 1.5, 2: 3.0 */
+		rt-tcpc,vconn-supply = <0>;  /* 0: Never, 1: Always, */
+		                             /* 2: EMarkOnly, 3: StartOnly */
+		rt1711pd,intr-gpio = <&pio 41 0x0>;
+		rt1711pd,intr-gpio-num = <41>;
+		/* charger = <&mt6375_chg>; */
+		pd-data {
+			pd,vid = <0x258A>;
+			pd,pid = <0xA001>;
+			pd,source-cap-ext = /bits/ 8 <0xcf 0x29 0x11 0x17
+			                              0x00 0x00 0x00 0x00
+			                              0x00 0x00 0x00 0x00
+			                              0x00 0x00 0x00 0x00
+			                              0x00 0x00 0x00 0x00
+			                              0x00 0x00 0x01 0x02
+			                              0x00>;
+			pd,sink-cap-ext = /bits/ 8 <0xcf 0x29 0x11 0x17
+			                            0x00 0x00 0x00 0x00
+			                            0x00 0x00 0x01 0x00
+			                            0x00 0x00 0x00 0x00
+			                            0x01 0x0b 0x01 0x0a
+			                            0x0a 0x00 0x00 0x00>;
+			pd,mfrs = "RichtekTCPC";
+
+			/*
+			 *      VSAFE5V = 0, MAX_POWER = 1, CUSTOM = 2,
+			 *      MAX_POWER_LV = 0x21, MAX_POWER_LVIC = 0x31
+			 *      MAX_POWER_HV = 0x41, MAX_POWER_HVIC = 0x51
+			 */
+			pd,charging-policy = <0x31>;
+
+			/*
+			 * Fixed 5V, 500 mA <0x00019032>
+			 * Fixed 5V, 1A <0x00019064>
+			 * Fixed 5V, 2A <0x000190c8>
+			 * Fixed 5V, 3A <0x0001912c>
+			 * Fixed 9V, 500 mA <0x0002d032>
+			 * Fixed 9V, 1A <0x0002d064>
+			 * Fixed 9V, 2A <0x0002d0c8>
+			 * Fixed 9V, 3A <0x0002d12c>
+			 * Variable 5-9V, 1A <0x8642d064>
+			 * Variable 5-9V, 2A <0x8642d0c8>
+			 * Variable 5-9V, 3A <0x8642d12c>
+			 */
+			pd,source-pdo-size = <1>;
+			pd,source-pdo-data = <0x00019064>;
+			pd,sink-pdo-size = <2>;
+			pd,sink-pdo-data = <0x000190c8 0x0002d0c8>;
+
+			/*
+			 * No DP Sink capability
+			 *      pd,id-vdo-size = <6>;
+			 *      pd,id-vdo-data = <0xd14029cf 0x0 0x17110000
+			                          0x61000000 0x0 0x41000000>;
+			 * With DP Sink capability
+			 *      pd,id-vdo-size = <6>;
+			 *      pd,id-vdo-data = <0xd54029cf 0x0 0x17110000
+			                          0x61000000 0x0 0x41000000>;
+			 */
+
+			pd,id-vdo-size = <6>;
+			pd,id-vdo-data = <0xd140258A 0x0 0xA0010000
+			                  0x61000000 0x0 0x41000000>;
+
+			bat,nr = <1>;
+			bat-info0 {
+				bat,vid = <0x258A>;
+				bat,pid = <0xA001>;
+				bat,mfrs = "bat1";
+				bat,design-cap = <3000>;
+			};
+		};
+		dpm-caps {
+			local-dr-power;
+			local-dr-data;
+			// local-ext-power;
+			local-usb-comm;
+			// local-usb-suspend;
+			// local-high-cap;
+			// local-give-back;
+			local-no-suspend;
+
+			/* With DP Source capability */
+			// attempt-enter-dp-mode;
+			// attempt-discover-cable;
+			// attempt-discover-id;
+			// attempt-discover-svids;
+
+			/* 0: disable, 1: prefer-snk, 2: prefer-src */
+			pr-check = <0>;
+			// pr-reject-as-source;
+			// pr-reject-as-sink;
+			// pr-check-gp-source;
+			// pr-check-gp-sink;
+
+			/* 0: disable, 1: prefer-ufp, 2: prefer-dfp */
+			dr-check = <0>;
+			// dr-reject-as-dfp;
+			// dr-reject-as-ufp;
+		};
+		displayport {
+			/* connection type = "both", "ufp-d", "dfp-d" */
+			1st-connection = "dfp-d";
+			2nd-connection = "dfp-d";
+			// usbr20-not-used;
+			typec,receptacle;
+			ufp-d {
+				// pin-assignment,mode-c;
+				// pin-assignment,mode-d;
+				// pin-assignment,mode-e;
+			};
+			dfp-d {
+				pin-assignment,mode-c;
+				pin-assignment,mode-d;
+				pin-assignment,mode-e;
+			};
+		};
+	};
+};
+/**** Charger ****/
+&pe {
+	status = "disabled";
+};
+&pe2 {
+	status = "disabled";
+};
+&pe4 {
+	status = "disabled";
+};
+&pdc {
+	status = "disabled";
+};
+&mtk_gauge {
+	charger = <&eta696x_chg>;
+};
+&charger {
+	charger_configuration = <2>;  // DUAL_CHARGERS_IN_PARALLEL
+	max_charger_voltage = <9500000>;  // For Type-C
+	battery_cv = <4360000>; // Workaround
+	charger = <&eta696x_chg>;
+	/* charging current */
+	usb_charger_current = <500000>;
+	ac_charger_current = <2050000>;
+	ac_charger_input_current = <2000000>;
+	charging_host_charger_current = <2000000>;  //NONSTD
+	/* sw_jeita */
+	enable_sw_jeita;
+	jeita_temp_above_t4_cv = <4100000>;
+	jeita_temp_t3_to_t4_cv = <4100000>;
+	jeita_temp_t2_to_t3_cv = <4400000>;
+	jeita_temp_t1_to_t2_cv = <4400000>;
+	jeita_temp_t0_to_t1_cv = <4400000>;
+	jeita_temp_below_t0_cv = <4400000>;
+	temp_t4_thres = <50>;
+	temp_t4_thres_minus_x_degree = <47>;
+	temp_t3_thres = <45>;
+	temp_t3_thres_minus_x_degree = <39>;
+	temp_t2_thres = <15>;
+	temp_t2_thres_plus_x_degree = <18>;
+	temp_t1_thres = <10>;
+	temp_t1_thres_plus_x_degree = <6>;
+	temp_t0_thres = <0>;
+	temp_t0_thres_plus_x_degree = <0>;
+	temp_neg_10_thres = <0>;
+	// hcn-drv fix
+	chg1_input_current = <1200000>;
+	chg2_input_current = <800000>;
+	chg1_charger_current = <1200000>;
+	chg2_charger_current = <850000>;
+	chg1_charger_current_blank = <2400000>;
+	chg2_charger_current_blank = <1650000>;
+	sc_charger_current = <2050000>;
+	sc_charger_input_current = <1100000>;
+};
+&battery_manager {
+	charger = <&eta696x_chg>;
+};
+&extcon_usb {
+	vbus-supply = <&eta696x_otg_vbus>;
+	vbus-current = <1200000>;
+	charger = <&eta696x_chg>;
+};
+&mtk_ctd {
+	bc12-psy-port0 = <&eta696x_chg>;
+};
+&i2c7 {
+	eta696x_chg: eta696x-charger@6b {
+		status = "okay";
+		compatible = "eta696x_charger";
+		reg = <0x6B>;
+		charger_name = "primary_chg";
+		bc12_sel = <&mtk_ctd>;
+		boot_mode = <&chosen>;
+		io-channel-names = "pmic_vbus";
+		io-channels = <&pmic_auxadc AUXADC_VCDT>;
+		eint_name = "chr_stat";
+		eta,intr-gpio = <&pio 20 0>;
+		eta,eta6963,usb-vlim = <4700>;
+		eta,eta6963,usb-ilim = <500>;
+		eta,eta6963,usb-vreg = <4400>;
+		eta,eta6963,usb-ichg = <500>;
+		eta,eta6963,precharge-current = <180>;
+		eta,eta6963,termination-current = <180>;
+		eta,eta6963,boost-voltage = <5150>;
+		eta,eta6963,boost-current = <1200>;
+		eta696x_otg_vbus: otg_vbus {
+			regulator-compatible = "eta696x,otg-vbus";
+			regulator-name = "usb-otg-vbus";
+			regulator-min-microvolt = <4850000>;
+			regulator-max-microvolt = <5300000>;
+			regulator-min-microamp = <500000>;
+			regulator-max-microamp = <1200000>;
+		};
+	};
+};
+&i2c3 {
+	eta6937_chg: eta6937@6a {
+		compatible = "mediatek,eta6937";
+		reg = <0x6a>;
+		charger_name = "secondary_chg";
+		status = "okay";
+		charger = <&eta696x_chg>;
+	};
+};
+/* AUDIO external pa */
+&odm {
+	bct8937t_amp {
+		compatible = "hcn,bct8937t_amp";
+		ext-amp-gpio = <&pio 30 0>;
+		extamp-mode = <1>;  // MODE1
+		spk-amp-warmup-time-us = <40000>;  // 40ms
+		spk-amp-shutdown-time-us = <40000>;  // 40ms
+		status = "okay";
+	};
+};
+/* Camera flashlight */
+&flashlights_mt6370 {
+	status = "disabled";
+};
+&odm {
+	flashlight_gpio {
+		compatible = "mediatek,flashlights_dummy_gpio";
+		decouple = <1>;
+		pinctrl-names = "en_default",
+						"flash_flash",
+						"flash_torch",
+						"en_pwm",
+						"en_low",
+						"en_high";
+		pinctrl-0 = <&flashlight_en_default>;
+		pinctrl-1 = <&flashlight_flash_flash>;
+		pinctrl-2 = <&flashlight_flash_torch>;
+		pinctrl-3 = <&flashlight_en_pwm>;
+		pinctrl-4 = <&flashlight_en_low>;
+		pinctrl-5 = <&flashlight_en_high>;
+		gpio-en = <&pio 152 0>;
+		channel@1 {
+			type = <0>;
+			ct = <0>;
+			part = <0>;
+		};
+	};
+};
+&pio {
+	flashlight_en_default: flashlight_en_default {
+	};
+	flashlight_flash_flash: flashlight_flash_flash {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO153__FUNC_GPIO153>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+	flashlight_flash_torch: flashlight_flash_torch {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO153__FUNC_GPIO153>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+	flashlight_en_pwm: flashlight_en_pwm {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO152__FUNC_PWM2>;
+			bias-disable;
+		};
+	};
+	flashlight_en_low: flashlight_en_low {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO152__FUNC_GPIO152>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+	flashlight_en_high: flashlight_en_high {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO152__FUNC_GPIO152>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+};
+/* HALL Sensor */
+&pio {
+	hall_pins_int: int {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO36__FUNC_GPIO36>;
+			slew-rate = <0>;
+			bias-disable;
+		};
+	};
+};
+&odm {
+	hall: hall_common {
+		compatible = "mediatek,hall_common";
+		eint-gpio = <&pio 36 0>;
+		interrupt-parent = <&pio>;
+		interrupts = <36 0>;
+		pinctrl-names = "state_eint_as_int";
+		pinctrl-0 = <&hall_pins_int>;
+		status = "okay";
+	};
+};
+
+
+&utos {
+	microtrust,real-drv = <1>;
+};
+
+&mtkheap_region_svp {
+status = "ok";
+};
+
+&mtkheap_region_wfd {
+status = "ok";
+};
+
+&mtee_svp {
+mtee: MTEE {
+compatible = "mediatek,mtk_svp_on_mtee_support";
+};
+
+svp: SecureVideoPath {
+compatible = "mediatek,mtk_sec_video_path_support";
+};
+};

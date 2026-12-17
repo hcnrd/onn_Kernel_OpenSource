@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: GPL-2.0+
+/*
+ * Copyright (c) 2019 MediaTek Inc.
+ *
+ */
+
+/* TOUCH start */
+&i2c0 {
+	clock-frequency = <400000>;
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&ctp_ts_i2c_mode>;
+	pinctrl-1 = <&ctp_ts_i2c_sleep>;
+
+	jadard@68 {
+		compatible = "jadard,jdcommon";
+		reg = <0x68>;
+		panel = <&panel1>;
+		interrupt-parent = <&pio>;
+		interrupts = <1 IRQ_TYPE_EDGE_FALLING 1 0>;
+		jadard,irq-gpio = <&pio 1 0>;
+		jadard,rst-gpio = <&pio 23 0>;
+		jadard,panel-max-points = <10>;
+		jadard,int-is-edge = <1>;
+		jadard,panel-sense-nums = <18 32>;
+		jadard,panel-coords = <0 600 0 1024>;
+	};
+};
+
+&touch {
+	compatible = "mediatek,touch";
+	tpd-resolution = <1024 600>;
+	lcm-resolution = <1024 600>;
+	interrupt-parent = <&pio>;
+	interrupts = <1 IRQ_TYPE_EDGE_FALLING 1 0>;
+	use-tpd-button = <0>;
+	tpd-max-touch-num = <5>;
+	pinctrl-names = "default", "state_eint_as_int",
+		"state_eint_output0", "state_eint_output1",
+		"state_rst_output0", "state_rst_output1";
+	pinctrl-0 = <&ctp_pins_default>;
+	pinctrl-1 = <&ctp_ts_int_active>;
+	pinctrl-2 = <&ctp_ts_int_suspend>;
+	pinctrl-3 = <&ctp_ts_int_as_gpio>;
+	pinctrl-4 = <&ctp_ts_reset_suspend>;
+	pinctrl-5 = <&ctp_ts_reset_active>;
+	status = "okay";
+};
+
+&pio {
+	ctp_pins_default: eintdefault {
+	};
+	ctp_ts_int_active: int_active {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO1__FUNC_GPIO1>;
+			input-enable;
+			bias-pill-up = <MTK_PUPD_SET_R1R0_11>;
+			drive-strength = <MTK_DRIVE_6mA>;
+		};
+	};
+	ctp_ts_reset_active: reset_active {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO23__FUNC_GPIO23>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+	ctp_ts_int_suspend: int_suspend {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO1__FUNC_GPIO1>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+	ctp_ts_reset_suspend: reset_suspend {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO23__FUNC_GPIO23>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+	ctp_ts_int_as_gpio: int_high {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO1__FUNC_GPIO1>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	ctp_ts_i2c_mode: i2cmode_default {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO82__FUNC_SDA0>,
+				<PINMUX_GPIO83__FUNC_SCL0>;
+		};
+	};
+	ctp_ts_i2c_sleep: ctp_ts_i2c_sleep {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO82__FUNC_GPIO82>,
+				<PINMUX_GPIO83__FUNC_GPIO83>;
+			output-low;
+		};
+	};
+};
+/* TOUCH end */

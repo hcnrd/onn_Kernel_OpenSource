@@ -1,0 +1,5 @@
+config HCNSTUB_SUPPORT
+    tristate "HCNSTUB SUPPORT"
+    default n
+    help
+      hcn-stub driver.

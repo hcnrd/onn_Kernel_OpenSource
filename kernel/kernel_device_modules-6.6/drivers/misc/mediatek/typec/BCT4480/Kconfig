@@ -1,0 +1,5 @@
+config BCT4480_SUPPORT
+	tristate "TCPC ACCDET BCT4480_SUPPORT"
+	default n
+	help
+	  Say Y here to enable TCPC ACCDET support for this device.

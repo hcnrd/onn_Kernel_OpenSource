@@ -1,0 +1,25 @@
+#
+# Jadard Touchscreen driver configuration
+#
+
+config TOUCHSCREEN_JADARD_CHIPSET
+	tristate "JADARD CHIPSET TOUCHSCREEN"
+	default n
+
+config TOUCHSCREEN_JADARD_MODULE
+	tristate "Jadard chipset module fuction"
+	depends on TOUCHSCREEN_JADARD_CHIPSET
+	help
+	  This switch whether to compile into a kernel module.
+
+config TOUCHSCREEN_JADARD_IC_JD9365TL
+	tristate "Jadard chipset of JD9365TL"
+	depends on TOUCHSCREEN_JADARD_CHIPSET
+	help
+	  This enables support for Jadard chipset of JD9365TL.
+
+config JD_FB
+	tristate "Jadard driver suspend/resume event by system FB"
+	depends on TOUCHSCREEN_JADARD_CHIPSET
+	help
+	  This enables support for Jadard driver suspend/resume event by system FB.
